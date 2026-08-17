@@ -1,0 +1,868 @@
+<p-toast></p-toast>
+
+<!-- ========================================================= -->
+<!-- FORMULARIO NUEVO / EDITAR CLIENTE                         -->
+<!-- ========================================================= -->
+
+<p-dialog
+    [(visible)]="mostrarFormulario"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '700px' }"
+    [breakpoints]="{
+        '960px': '75vw',
+        '640px': '95vw'
+    }"
+    [header]="modoEdicion ? 'Editar cliente' : 'Nuevo cliente'">
+
+    <form
+        [formGroup]="clienteForm"
+        (ngSubmit)="guardarCliente()">
+
+        <!-- TIPO DE CLIENTE -->
+
+        <div class="field mb-4">
+
+            <label
+                for="tipoCliente"
+                class="block font-medium mb-2">
+
+                Tipo de cliente *
+
+            </label>
+
+            <p-select
+                id="tipoCliente"
+                formControlName="tipoCliente"
+                [options]="[
+                    {
+                        label: 'Persona natural',
+                        value: 'NATURAL'
+                    },
+                    {
+                        label: 'Persona jurídica',
+                        value: 'JURIDICA'
+                    }
+                ]"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full">
+            </p-select>
+
+        </div>
+
+
+        <!-- NOMBRE -->
+
+        <div class="field mb-4">
+
+            <label
+                for="nombre"
+                class="block font-medium mb-2">
+
+                Nombre completo *
+
+            </label>
+
+            <input
+                id="nombre"
+                pInputText
+                formControlName="nombre"
+                class="w-full"
+                placeholder="Ingrese el nombre completo">
+
+            @if (
+                clienteForm.get('nombre')?.hasError('required') &&
+                clienteForm.get('nombre')?.touched
+            ) {
+
+                <small class="text-red-500 block mt-1">
+                    El nombre es obligatorio.
+                </small>
+
+            }
+
+            @if (
+                clienteForm.get('nombre')?.hasError('minlength') &&
+                clienteForm.get('nombre')?.touched
+            ) {
+
+                <small class="text-red-500 block mt-1">
+                    El nombre debe tener al menos 3 caracteres.
+                </small>
+
+            }
+
+            @if (
+                clienteForm.get('nombre')?.hasError('maxlength') &&
+                clienteForm.get('nombre')?.touched
+            ) {
+
+                <small class="text-red-500 block mt-1">
+                    El nombre no puede superar los 150 caracteres.
+                </small>
+
+            }
+
+        </div>
+
+
+        <!-- RAZÓN SOCIAL -->
+
+        @if (clienteForm.get('tipoCliente')?.value === 'JURIDICA') {
+
+            <div class="field mb-4">
+
+                <label
+                    for="razonSocial"
+                    class="block font-medium mb-2">
+
+                    Razón social *
+
+                </label>
+
+                <input
+                    id="razonSocial"
+                    pInputText
+                    formControlName="razonSocial"
+                    class="w-full"
+                    placeholder="Ingrese la razón social">
+
+                @if (
+                    clienteForm.get('razonSocial')?.hasError('required') &&
+                    clienteForm.get('razonSocial')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        La razón social es obligatoria.
+                    </small>
+
+                }
+
+            </div>
+
+        }
+
+
+        <!-- IDENTIFICACIONES -->
+
+        <div class="grid">
+
+            <!-- DUI -->
+
+            <div class="col-12 md:col-6">
+
+                <label
+                    for="dui"
+                    class="block font-medium mb-2">
+
+                    DUI
+
+                </label>
+
+                <input
+                    id="dui"
+                    pInputText
+                    formControlName="dui"
+                    class="w-full"
+                    placeholder="12345678-9">
+
+                @if (
+                    clienteForm.get('dui')?.hasError('pattern') &&
+                    clienteForm.get('dui')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        Formato inválido. Ejemplo: 12345678-9
+                    </small>
+
+                }
+
+            </div>
+
+
+            <!-- NIT -->
+
+            <div class="col-12 md:col-6">
+
+                <label
+                    for="nit"
+                    class="block font-medium mb-2">
+
+                    NIT
+
+                </label>
+
+                <input
+                    id="nit"
+                    pInputText
+                    formControlName="nit"
+                    class="w-full"
+                    placeholder="1234-123456-123-1">
+
+                @if (
+                    clienteForm.get('nit')?.hasError('pattern') &&
+                    clienteForm.get('nit')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        Formato de NIT inválido.
+                    </small>
+
+                }
+
+            </div>
+
+
+            <!-- NRC -->
+
+            @if (clienteForm.get('tipoCliente')?.value === 'JURIDICA') {
+
+                <div class="col-12 mt-2">
+
+                    <label
+                        for="nrc"
+                        class="block font-medium mb-2">
+
+                        NRC *
+
+                    </label>
+
+                    <input
+                        id="nrc"
+                        pInputText
+                        formControlName="nrc"
+                        class="w-full"
+                        placeholder="Ingrese el NRC">
+
+                    @if (
+                        clienteForm.get('nrc')?.hasError('required') &&
+                        clienteForm.get('nrc')?.touched
+                    ) {
+
+                        <small class="text-red-500 block mt-1">
+                            El NRC es obligatorio para personas jurídicas.
+                        </small>
+
+                    }
+
+                    @if (
+                        clienteForm.get('nrc')?.hasError('pattern') &&
+                        clienteForm.get('nrc')?.touched
+                    ) {
+
+                        <small class="text-red-500 block mt-1">
+                            El NRC debe contener solamente números.
+                        </small>
+
+                    }
+
+                </div>
+
+            }
+
+        </div>
+
+
+        <!-- CONTACTO -->
+
+        <div class="grid mt-2">
+
+            <!-- TELÉFONO -->
+
+            <div class="col-12 md:col-6">
+
+                <label
+                    for="telefono"
+                    class="block font-medium mb-2">
+
+                    Teléfono *
+
+                </label>
+
+                <input
+                    id="telefono"
+                    pInputText
+                    formControlName="telefono"
+                    class="w-full"
+                    placeholder="2222-3333">
+
+                @if (
+                    clienteForm.get('telefono')?.hasError('required') &&
+                    clienteForm.get('telefono')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        El teléfono es obligatorio.
+                    </small>
+
+                }
+
+                @if (
+                    clienteForm.get('telefono')?.hasError('pattern') &&
+                    clienteForm.get('telefono')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        Formato inválido. Ejemplo: 2222-3333
+                    </small>
+
+                }
+
+            </div>
+
+
+            <!-- CORREO -->
+
+            <div class="col-12 md:col-6">
+
+                <label
+                    for="correo"
+                    class="block font-medium mb-2">
+
+                    Correo electrónico *
+
+                </label>
+
+                <input
+                    id="correo"
+                    pInputText
+                    type="email"
+                    formControlName="correo"
+                    class="w-full"
+                    placeholder="correo@ejemplo.com">
+
+                @if (
+                    clienteForm.get('correo')?.hasError('required') &&
+                    clienteForm.get('correo')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        El correo electrónico es obligatorio.
+                    </small>
+
+                }
+
+                @if (
+                    clienteForm.get('correo')?.hasError('email') &&
+                    clienteForm.get('correo')?.touched
+                ) {
+
+                    <small class="text-red-500 block mt-1">
+                        Ingrese un correo electrónico válido.
+                    </small>
+
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- DIRECCIÓN -->
+
+        <div class="field mb-4 mt-2">
+
+            <label
+                for="direccion"
+                class="block font-medium mb-2">
+
+                Dirección *
+
+            </label>
+
+            <input
+                id="direccion"
+                pInputText
+                formControlName="direccion"
+                class="w-full"
+                placeholder="Ingrese la dirección completa">
+
+            @if (
+                clienteForm.get('direccion')?.hasError('required') &&
+                clienteForm.get('direccion')?.touched
+            ) {
+
+                <small class="text-red-500 block mt-1">
+                    La dirección es obligatoria.
+                </small>
+
+            }
+
+            @if (
+                clienteForm.get('direccion')?.hasError('minlength') &&
+                clienteForm.get('direccion')?.touched
+            ) {
+
+                <small class="text-red-500 block mt-1">
+                    La dirección debe tener al menos 5 caracteres.
+                </small>
+
+            }
+
+        </div>
+
+
+        <!-- ESTADO -->
+
+        <div class="flex align-items-center gap-2 mb-4">
+
+            <input
+                id="estado"
+                type="checkbox"
+                formControlName="estado">
+
+            <label for="estado">
+                Cliente activo
+            </label>
+
+        </div>
+
+
+        <!-- BOTONES -->
+
+        <div class="flex justify-content-end gap-2 mt-5">
+
+            <button
+                pButton
+                type="button"
+                label="Cancelar"
+                icon="pi pi-times"
+                severity="secondary"
+                (click)="mostrarFormulario = false">
+            </button>
+
+            <button
+                pButton
+                type="submit"
+                label="Guardar"
+                icon="pi pi-check"
+                [disabled]="clienteForm.invalid">
+            </button>
+
+        </div>
+
+    </form>
+
+</p-dialog>
+
+
+<!-- ========================================================= -->
+<!-- LISTADO DE CLIENTES                                       -->
+<!-- ========================================================= -->
+
+<div class="card">
+
+    <!-- ENCABEZADO -->
+
+    <div
+        class="flex flex-column md:flex-row md:align-items-center md:justify-content-between gap-3 mb-5">
+
+        <div>
+
+            <h2
+                class="text-2xl font-semibold text-surface-900 dark:text-surface-0 mb-2">
+
+                Clientes
+
+            </h2>
+
+            <p class="text-muted-color m-0">
+
+                Administración de clientes del taller.
+
+            </p>
+
+        </div>
+
+        <button
+            pButton
+            type="button"
+            label="Nuevo cliente"
+            icon="pi pi-plus"
+            (click)="nuevoCliente()">
+
+        </button>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <div class="grid mb-4">
+
+        <!-- BUSCAR -->
+
+        <div class="col-12 md:col-5">
+
+            <label
+                for="buscarCliente"
+                class="block font-medium mb-2">
+
+                Buscar
+
+            </label>
+
+            <input
+                id="buscarCliente"
+                pInputText
+                type="text"
+                placeholder="Nombre, DUI, NIT, NRC o correo..."
+                class="w-full"
+                #buscarCliente
+                (input)="tabla.filterGlobal(
+                    buscarCliente.value,
+                    'contains'
+                )">
+
+        </div>
+
+
+        <!-- TIPO -->
+
+        <div class="col-12 md:col-3">
+
+            <label class="block font-medium mb-2">
+
+                Tipo de cliente
+
+            </label>
+
+            <p-select
+                [options]="[
+                    { label: 'Todos', value: null },
+                    { label: 'Persona natural', value: 'NATURAL' },
+                    { label: 'Persona jurídica', value: 'JURIDICA' }
+                ]"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="filtroTipo"
+                placeholder="Todos"
+                class="w-full">
+
+            </p-select>
+
+        </div>
+
+
+        <!-- ESTADO -->
+
+        <div class="col-12 md:col-4">
+
+            <label class="block font-medium mb-2">
+
+                Estado
+
+            </label>
+
+            <p-select
+                [options]="[
+                    { label: 'Todos', value: null },
+                    { label: 'Activo', value: true },
+                    { label: 'Inactivo', value: false }
+                ]"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="filtroEstado"
+                placeholder="Todos"
+                class="w-full">
+
+            </p-select>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLA -->
+
+    <p-table
+        #tabla
+        [value]="clientes"
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="[
+            'nombre',
+            'razonSocial',
+            'dui',
+            'nit',
+            'nrc',
+            'correo',
+            'telefono'
+        ]"
+        responsiveLayout="scroll">
+
+        <!-- HEADER -->
+
+        <ng-template pTemplate="header">
+
+            <tr>
+
+                <th pSortableColumn="nombre">
+
+                    Cliente
+
+                    <p-sortIcon field="nombre">
+                    </p-sortIcon>
+
+                </th>
+
+                <th>
+                    Identificación
+                </th>
+
+                <th>
+                    Contacto
+                </th>
+
+                <th>
+                    Tipo
+                </th>
+
+                <th>
+                    Estado
+                </th>
+
+                <th>
+                    Acciones
+                </th>
+
+            </tr>
+
+        </ng-template>
+
+
+        <!-- BODY -->
+
+        <ng-template
+            pTemplate="body"
+            let-cliente>
+
+            <tr>
+
+                <!-- CLIENTE -->
+
+                <td>
+
+                    <div class="flex flex-column">
+
+                        <span class="font-medium">
+
+                            {{ cliente.nombre }}
+
+                        </span>
+
+                        @if (cliente.razonSocial) {
+
+                            <span class="text-muted-color text-sm">
+
+                                {{ cliente.razonSocial }}
+
+                            </span>
+
+                        }
+
+                    </div>
+
+                </td>
+
+
+                <!-- IDENTIFICACIÓN -->
+
+                <td>
+
+                    <div class="flex flex-column gap-1">
+
+                        @if (cliente.dui) {
+
+                            <span class="text-sm">
+
+                                <strong>DUI:</strong>
+                                {{ cliente.dui }}
+
+                            </span>
+
+                        }
+
+                        @if (cliente.nit) {
+
+                            <span class="text-sm">
+
+                                <strong>NIT:</strong>
+                                {{ cliente.nit }}
+
+                            </span>
+
+                        }
+
+                        @if (cliente.nrc) {
+
+                            <span class="text-sm">
+
+                                <strong>NRC:</strong>
+                                {{ cliente.nrc }}
+
+                            </span>
+
+                        }
+
+                    </div>
+
+                </td>
+
+
+                <!-- CONTACTO -->
+
+                <td>
+
+                    <div class="flex flex-column">
+
+                        <span>
+                            {{ cliente.correo }}
+                        </span>
+
+                        <span class="text-muted-color text-sm">
+                            {{ cliente.telefono }}
+                        </span>
+
+                    </div>
+
+                </td>
+
+
+                <!-- TIPO -->
+
+                <td>
+
+                    @if (cliente.tipoCliente === 'NATURAL') {
+
+                        <p-tag
+                            value="Persona natural"
+                            severity="info">
+                        </p-tag>
+
+                    } @else if (cliente.tipoCliente === 'JURIDICA') {
+
+                        <p-tag
+                            value="Persona jurídica"
+                            severity="secondary">
+                        </p-tag>
+
+                    }
+
+                </td>
+
+
+                <!-- ESTADO -->
+
+                <td>
+
+                    <p-tag
+                        [value]="cliente.estado ? 'Activo' : 'Inactivo'"
+                        [severity]="cliente.estado ? 'success' : 'danger'">
+
+                    </p-tag>
+
+                </td>
+
+
+                <!-- ACCIONES -->
+
+                <td>
+
+                    <div class="flex gap-2">
+
+                        <!-- EDITAR -->
+
+                        <button
+                            pButton
+                            type="button"
+                            icon="pi pi-pencil"
+                            class="p-button-text"
+                            pTooltip="Editar cliente"
+                            (click)="editarCliente(cliente)">
+
+                        </button>
+
+
+                        <!-- HISTORIAL -->
+
+                        <button
+                            pButton
+                            type="button"
+                            icon="pi pi-history"
+                            class="p-button-text"
+                            pTooltip="Ver historial"
+                            (click)="verHistorial(cliente)">
+
+                        </button>
+
+
+                        <!-- ESTADO -->
+
+                        <button
+                            pButton
+                            type="button"
+                            [icon]="cliente.estado
+                                ? 'pi pi-ban'
+                                : 'pi pi-check'"
+                            class="p-button-text"
+                            [pTooltip]="cliente.estado
+                                ? 'Desactivar cliente'
+                                : 'Activar cliente'"
+                            (click)="cambiarEstado(cliente)">
+
+                        </button>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        </ng-template>
+
+
+        <!-- SIN DATOS -->
+
+        <ng-template pTemplate="emptymessage">
+
+            <tr>
+
+                <td
+                    colspan="6"
+                    class="text-center py-6">
+
+                    <div
+                        class="flex flex-column align-items-center">
+
+                        <i
+                            class="pi pi-users text-4xl text-muted-color mb-3">
+                        </i>
+
+                        <span class="text-xl font-medium">
+
+                            No hay clientes registrados
+
+                        </span>
+
+                        <span class="text-muted-color mt-2">
+
+                            Utilice "Nuevo cliente" para registrar un cliente.
+
+                        </span>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        </ng-template>
+
+    </p-table>
+
+</div>

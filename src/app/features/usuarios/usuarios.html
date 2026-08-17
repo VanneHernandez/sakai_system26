@@ -1,0 +1,336 @@
+<p-toast></p-toast>
+
+<div class="card">
+
+    <!-- ENCABEZADO -->
+    <div class="flex flex-column md:flex-row md:align-items-center md:justify-content-between gap-3 mb-5">
+
+        <div>
+            <h2 class="text-2xl font-semibold text-surface-900 dark:text-surface-0 mb-2">
+                Usuarios
+            </h2>
+
+            <p class="text-muted-color m-0">
+                Administración de usuarios y accesos del taller.
+            </p>
+        </div>
+
+        <button
+            pButton
+            type="button"
+            label="Nuevo usuario"
+            icon="pi pi-plus"
+            (click)="nuevoUsuario()">
+        </button>
+
+    </div>
+
+
+    <!-- FILTROS -->
+    <div class="grid mb-4">
+
+        <div class="col-12 md:col-5">
+
+            <label
+                for="buscar"
+                class="block font-medium mb-2">
+
+                Buscar
+
+            </label>
+
+            <input
+                id="buscar"
+                pInputText
+                type="text"
+                placeholder="Nombre, correo, DUI o código..."
+                class="w-full"
+                #buscar
+                (input)="tabla.filterGlobal(buscar.value, 'contains')">
+
+        </div>
+
+
+        <div class="col-12 md:col-3">
+
+            <label class="block font-medium mb-2">
+
+                Estado
+
+            </label>
+
+            <p-select
+                [options]="[
+                    { label: 'Todos', value: null },
+                    { label: 'Activo', value: true },
+                    { label: 'Inactivo', value: false }
+                ]"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="filtroEstado"
+                placeholder="Todos"
+                class="w-full">
+
+            </p-select>
+
+        </div>
+
+
+        <div class="col-12 md:col-4">
+
+            <label class="block font-medium mb-2">
+
+                Rol
+
+            </label>
+
+            <p-select
+                [options]="roles"
+                optionLabel="nombre"
+                optionValue="id"
+                [(ngModel)]="filtroRol"
+                placeholder="Todos los roles"
+                class="w-full">
+
+            </p-select>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLA -->
+    <p-table
+        #tabla
+        [value]="usuarios"
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="[
+            'nombreCompleto',
+            'correo',
+            'codigoEmpleado',
+            'dui'
+        ]"
+        responsiveLayout="scroll">
+
+        <!-- CABECERA -->
+        <ng-template pTemplate="header">
+
+            <tr>
+
+                <th pSortableColumn="codigoEmpleado">
+
+                    Código
+
+                    <p-sortIcon
+                        field="codigoEmpleado">
+                    </p-sortIcon>
+
+                </th>
+
+
+                <th pSortableColumn="nombreCompleto">
+
+                    Usuario
+
+                    <p-sortIcon
+                        field="nombreCompleto">
+                    </p-sortIcon>
+
+                </th>
+
+
+                <th>
+
+                    Contacto
+
+                </th>
+
+
+                <th>
+
+                    Rol
+
+                </th>
+
+
+                <th>
+
+                    Estado
+
+                </th>
+
+
+                <th>
+
+                    Acciones
+
+                </th>
+
+            </tr>
+
+        </ng-template>
+
+
+        <!-- FILAS -->
+        <ng-template
+            pTemplate="body"
+            let-usuario>
+
+            <tr>
+
+                <td>
+
+                    <span class="font-medium">
+
+                        {{ usuario.codigoEmpleado }}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="flex flex-column">
+
+                        <span class="font-medium">
+
+                            {{ usuario.nombreCompleto }}
+
+                        </span>
+
+                        <span class="text-muted-color text-sm">
+
+                            DUI: {{ usuario.dui }}
+
+                        </span>
+
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <div class="flex flex-column">
+
+                        <span>
+
+                            {{ usuario.correo }}
+
+                        </span>
+
+                        <span class="text-muted-color text-sm">
+
+                            {{ usuario.telefono }}
+
+                        </span>
+
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <p-tag
+                        [value]="usuario.rol.nombre"
+                        severity="info">
+
+                    </p-tag>
+
+                </td>
+
+
+                <td>
+
+                    <p-tag
+                        [value]="usuario.estado ? 'Activo' : 'Inactivo'"
+                        [severity]="usuario.estado ? 'success' : 'danger'">
+
+                    </p-tag>
+
+                </td>
+
+
+                <td>
+
+                    <div class="flex gap-2">
+
+                        <button
+                            pButton
+                            type="button"
+                            icon="pi pi-pencil"
+                            class="p-button-text"
+                            pTooltip="Editar"
+                            (click)="editarUsuario(usuario)">
+                        </button>
+
+
+                        <button
+                            pButton
+                            type="button"
+                            [icon]="usuario.estado
+                                ? 'pi pi-ban'
+                                : 'pi pi-check'"
+                            class="p-button-text"
+                            pTooltip="Cambiar estado"
+                            (click)="cambiarEstado(usuario)">
+                        </button>
+
+
+                        <button
+                            pButton
+                            type="button"
+                            icon="pi pi-trash"
+                            class="p-button-text p-button-danger"
+                            pTooltip="Eliminar"
+                            (click)="eliminarUsuario(usuario)">
+                        </button>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        </ng-template>
+
+
+        <!-- SIN DATOS -->
+        <ng-template pTemplate="emptymessage">
+
+            <tr>
+
+                <td
+                    colspan="6"
+                    class="text-center py-6">
+
+                    <div class="flex flex-column align-items-center">
+
+                        <i
+                            class="pi pi-users text-4xl text-muted-color mb-3">
+                        </i>
+
+                        <span class="text-xl font-medium">
+                            No hay usuarios registrados
+                        </span>
+
+                        <span class="text-muted-color mt-2">
+                            Utilice "Nuevo usuario" para registrar un usuario.
+                        </span>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        </ng-template>
+
+    </p-table>
+
+</div>
